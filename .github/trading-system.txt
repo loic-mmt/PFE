@@ -1,0 +1,12 @@
+# Shared numerical dependencies from Trading System's Python 3.12 training lock.
+numpy==2.5.2
+pandas==3.0.5
+pyarrow==25.0.1
+TA-Lib==0.7.1
+scipy==1.18.1
+matplotlib==3.11.1
+
+# PFE extensions used by the same checks.
+numba==0.68.0
+PyWavelets==1.10.0
+exchange-calendars==4.13.2

@@ -10,14 +10,29 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.12", "3.13", "3.14"]
+        dependencies: [locked]
+        include:
+          - python-version: "3.12"
+            dependencies: trading-system
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv python install ${{ matrix.python-version }}
-      - run: uv sync --locked --extra lse --extra plots --extra calendars --extra commodities --python ${{ matrix.python-version }}
+      - if: matrix.dependencies == 'locked'
+        run: uv sync --locked --all-extras --python ${{ matrix.python-version }}
+      - if: matrix.dependencies == 'trading-system'
+        run: |
+          uv venv --python ${{ matrix.python-version }}
+          uv pip install --group dev -e ".[lse,plots,calendars,commodities]" -c .github/trading-system.txt
+      - run: uv pip check
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync ruff format --check .
       - run: uv run --no-sync pytest
+      - run: uv run --no-sync python examples/calendar_politics_conflicts.py
+      - run: uv run --no-sync python examples/graph_features.py
+      - run: uv run --no-sync python examples/reusable_pipeline.py
       - run: uv run --no-sync python examples/daily_market.py
       - run: uv run --no-sync python examples/context_features.py
       - run: uv run --no-sync python examples/document_features.py
@@ -30,4 +45,4 @@ jobs:
       - run: uv run --no-sync python examples/macro_features.py
       - run: uv run --no-sync python examples/option_features.py
       - run: MPLBACKEND=Agg uv run --no-sync python examples/plots.py
-      - run: uv build
+      - run: uv build --python ${{ matrix.python-version }}
