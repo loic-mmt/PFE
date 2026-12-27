@@ -9,10 +9,10 @@ description = "Price Feature Engineering: a library for market price features"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "numpy>=2,<2.4",
-    "pandas>=2.2,<3",
+    "numpy>=2,<2.6",
+    "pandas>=2.2,<4",
     "pyarrow>=19",
-    "TA-Lib>=0.6.5,<0.7",
+    "TA-Lib>=0.6.5,<0.8",
     "scipy>=1.15,<2",
     "PyWavelets>=1.8,<2",
     "numba>=0.66,<1",
