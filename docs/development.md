@@ -77,8 +77,12 @@ chain, print and candle schemas, with explicit availability and optional missing
 OI/quotes. Exact output selection skips unrelated input sources; see `options.md`.
 Derive DTE from expiration dates for expiry filtering. Dependencies use TA-Lib for its
 native indicator/pattern implementations, SciPy for sample entropy distances and
-PyWavelets for finite-window Haar coefficients. NumPy is constrained below 2.4 for
-pandas 2.x timedelta compatibility and tested together through `uv.lock`.
+PyWavelets for finite-window Haar coefficients. CI tests the versions in `uv.lock`
+on Python 3.12–3.14. A separate Python 3.12 job uses the
+[Trading System constraints](../.github/trading-system.txt) with pandas 3.
+Keep NumPy below 2.4 with pandas 2.x to avoid timedelta deprecation warnings.
+Use `uv run --no-sync` after installing the alternate dependencies to keep
+uv from restoring the default lock.
 
 The C++17 extension is built through CMake, scikit-build-core and pybind11.
 It is the default backend for TPO/intrabar and supported rolling callbacks;

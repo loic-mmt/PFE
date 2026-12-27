@@ -12,8 +12,11 @@ preserve the proposed extraction specification.
 
 ## Setup
 
-Requires Python 3.12+, [uv](https://docs.astral.sh/uv/) and a C++17 compiler
-(Xcode command-line tools on macOS, GCC/Clang on Linux, MSVC on Windows).
+The repository uses Python 3.14 by default. CI covers Python 3.12, 3.13 and 3.14.
+The default [lockfile](uv.lock) uses pandas 2 and NumPy 2.3. CI also checks
+[Trading System versions](.github/trading-system.txt) with pandas 3 and NumPy 2.5.
+Install [uv](https://docs.astral.sh/uv/) and a C++17 compiler (Xcode command-line
+tools on macOS, GCC/Clang on Linux, MSVC on Windows).
 
 ```bash
 make setup                              # Library, LSE SDK, plotting, dev tools
