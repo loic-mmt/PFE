@@ -68,6 +68,7 @@ def test_every_intrabar_feature_matches_group(bars, holes, frequency):
 @pytest.mark.parametrize("policy", ["reset", "allow"])
 @pytest.mark.parametrize("batch_size", [1, 7, 19, 100])
 def test_streaming_is_exact_across_gaps_and_warmup(bars, policy, batch_size):
+    bars.index = bars.index.as_unit("us")
     bars = bars.drop(bars.index[[7, 33, 70]])
     names = (
         "returns.log",
@@ -86,6 +87,7 @@ def test_streaming_is_exact_across_gaps_and_warmup(bars, policy, batch_size):
 @pytest.mark.parametrize("frequency", ["7min", "30min"])
 @pytest.mark.parametrize("batch_size", [1, 13, 100])
 def test_streaming_target_keeps_provisional_bin_and_state(bars, frequency, batch_size):
+    bars.index = bars.index.as_unit("us")
     bars = bars.drop(bars.index[[7, 33, 70]])
     names = ("path.realized_variance", "profile.tpo_poc", "technical.rsi_w5", "returns.log")
     full = compute_selected_features(bars, names, frequency=frequency)
@@ -185,12 +187,12 @@ def test_parquet_batch_loader_and_streaming_cli(bars, tmp_path, index_name):
 
     from pfe import iter_bars
 
-    bars.index = bars.index.rename(index_name)
+    bars.index = bars.index.as_unit("us").rename(index_name)
     source, output = tmp_path / "input.parquet", tmp_path / "output.parquet"
     bars.assign(unneeded="large unused field").to_parquet(source, row_group_size=13)
     batches = list(iter_bars(source, batch_size=11))
     expected_bars = bars.copy()
-    expected_bars.index = expected_bars.index.rename("timestamp")
+    expected_bars.index = expected_bars.index.as_unit("ns").rename("timestamp")
     assert_frame_equal(pd.concat(batches), expected_bars, check_freq=False)
     names = ("path.realized_variance", "technical.rsi_w5")
     command = [
@@ -218,6 +220,15 @@ def test_parquet_batch_loader_and_streaming_cli(bars, tmp_path, index_name):
 def test_empty_target_still_validates_standard_names(bars):
     with pytest.raises(ValueError, match="Unknown feature"):
         compute_selected_features(bars.iloc[:1], "technical.no_such_feature", frequency="1h")
+
+
+def test_selected_return_masks_overflow_without_mutating_bars(bars):
+    bars.loc[bars.index[0], ["open", "low", "high", "close"]] = [1e-300, 1e-300, 1e300, 1e300]
+    before = bars.copy()
+    result = compute_feature(bars, "returns.open_close")
+    assert np.isnan(result.iloc[0])
+    np.testing.assert_allclose(result.iloc[1:], bars.close.iloc[1:] / bars.open.iloc[1:] - 1)
+    assert_frame_equal(bars, before)
 
 
 def test_streaming_hull_average_has_nested_lookbacks(bars):

@@ -163,10 +163,13 @@ def _validate(bars, step, validate=True):
         raise ValueError("Expected OHLCV columns; use normalize_bars first")
     if not isinstance(bars.index, pd.DatetimeIndex) or bars.index.tz is None:
         raise ValueError("Expected a timezone-aware DatetimeIndex; use normalize_bars first")
+    # Equal timestamps can have different integer units in pandas 3.
     index = bars.index.tz_convert("UTC")
-    if index.unit != "ns":
+    data = bars
+    if index.unit != "ns" or index.tz != bars.index.tz:
         index = index.as_unit("ns")
-    data = bars if bars.index.equals(index) else bars.set_axis(index, copy=False)
+        data = bars.copy(deep=False)
+        data.index = index
     gaps = [0]
     raw = index.asi8
     first = raw[0]
@@ -371,10 +374,15 @@ def compute_selected_features(
     if calendar_names:
         civil = compute_calendar_features(data.index, timezone=session_timezone)
         output.update({name: civil[name].to_numpy(dtype=float) for name in calendar_names})
-    for values in output.values():
+    for name, values in output.items():
         for left in range(0, len(values), 100_000):
-            block = values[left : left + 100_000]
-            block[np.isinf(block)] = np.nan
+            infinite = np.isinf(values[left : left + 100_000])
+            if infinite.any():
+                # pandas 3 can expose read-only views. Copy only on the first write.
+                if not values.flags.writeable:
+                    output[name] = values = values.copy()
+                block = values[left : left + 100_000]
+                block[infinite] = np.nan
     output = {name: output[name] for name in names}
     result = pd.DataFrame(output, index=data.index, copy=False)
     result.attrs.update(

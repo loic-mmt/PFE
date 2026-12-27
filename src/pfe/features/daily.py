@@ -117,7 +117,7 @@ def compute_daily_features(
                 windows=windows,
                 groups=price_groups,
                 names=price_names or None,
-                source_frequency="1d",
+                source_frequency="1D",
                 structure_threshold=structure_threshold,
             )
             features = pd.DataFrame(np.nan, index=instrument.index, columns=schema.columns)
@@ -130,7 +130,7 @@ def compute_daily_features(
                 windows=windows,
                 groups=price_groups,
                 names=price_names or None,
-                source_frequency="1d",
+                source_frequency="1D",
                 gap_policy=gap_policy,
                 structure_threshold=structure_threshold,
             )

@@ -206,7 +206,9 @@ def normalize_daily_bars(
     else:
         raise ValueError("Daily bars require session_date or a timestamp column/index")
     out["session_date"] = pd.Series(dates, dtype=object)
-    if "observation_date" in out and not out.observation_date.equals(out.session_date):
+    if "observation_date" in out and not out.observation_date.astype(object).equals(
+        out.session_date
+    ):
         raise ValueError("Daily observation_date must equal its economic session_date")
     out["observation_date"] = out.session_date
     if not out.session_date.isin(calendar.index).all():

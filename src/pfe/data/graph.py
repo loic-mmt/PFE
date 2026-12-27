@@ -611,7 +611,7 @@ def graph_asof(history, decision_at, *, observation_date=None, max_age=None):
         selected.append(row)
     edges = pd.DataFrame(selected) if selected else edges.iloc[:0].copy()
     edges = edges.loc[edges.active & (edges.effective_to.isna() | (edges.effective_to > economic))]
-    if max_age is not None:
+    if age is not None and not edges.empty:
         known = edges.evidence_at.map(lambda value: _instant(value, "evidence_at"))
         edges = edges.loc[decision - known <= age]
     nodes = history.nodes.copy()
